@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>G-D-E | Personal Habit Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">PERSONAL DEVELOPMENT SYSTEM</p>
+      <h1>G-D-E <span>Tracker</span></h1>
+      <p class="muted">Gratitude · Development · Exploration</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" id="exportCsv">↓ Export CSV</button>
+      <label class="btn btn-outline file-label">↑ Import CSV<input id="importCsv" type="file" accept=".csv,text/csv"></label>
+    </div>
+  </header>
+
+  <div class="datebar card">
+    <div><label class="eyebrow" for="activeDate">TRACKING DATE</label><input type="date" id="activeDate"></div>
+    <div class="date-actions">
+      <button class="btn btn-outline" id="prevDay">←</button>
+      <button class="btn btn-outline" id="todayBtn">Today</button>
+      <button class="btn btn-outline" id="nextDay">→</button>
+    </div>
+  </div>
+
+  <section class="stats-grid">
+    <article class="card stat"><p class="eyebrow">DAILY SCORE</p><strong id="dailyScore">0%</strong><div class="progress"><i id="scoreProgress"></i></div></article>
+    <article class="card stat"><p class="eyebrow">COMPLETED</p><strong id="completedCount">0/10</strong><small>Daily habits</small></article>
+    <article class="card stat"><p class="eyebrow">TOTAL FREQUENCY</p><strong id="frequencyCount">0</strong><small>Completed activities today</small></article>
+    <article class="card stat"><p class="eyebrow">CURRENT STREAK</p><strong id="streakCount">0 days</strong><small>Consecutive days with ≥1 activity</small></article>
+  </section>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="habits">Daily habits</button>
+    <button class="tab" data-tab="calendar">Calendar</button>
+    <button class="tab" data-tab="analytics">Analytics</button>
+    <button class="tab" data-tab="journal">G-D-E Journal</button>
+    <button class="tab" data-tab="weekly">Weekly review</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-dashboard">
+      <article class="card">
+        <div class="section-heading"><div><h2>Daily activity frequency</h2><p class="muted">Jumlah aktivitas selesai per hari (0–10)</p></div><span class="badge">LINE CHART · 14 DAYS</span></div>
+        <div class="chart-wrap"><canvas id="dashboardChart" aria-label="Grafik frekuensi aktivitas 14 hari terakhir"></canvas></div>
+      </article>
+      <div class="two-col">
+        <article class="card">
+          <h2>G-D-E overview</h2><p class="muted">Kelengkapan refleksi tanggal terpilih</p>
+          <div class="overview-row"><div class="row-between"><b>Gratitude</b><span id="gratitudeProgressText">0/4</span></div><div class="progress"><i id="gratitudeProgress"></i></div></div>
+          <div class="overview-row"><div class="row-between"><b>Development</b><span id="developmentProgressText">0/14</span></div><div class="progress"><i id="developmentProgress"></i></div></div>
+          <div class="overview-row"><div class="row-between"><b>Exploration</b><span id="explorationProgressText">0/4</span></div><div class="progress"><i id="explorationProgress"></i></div></div>
+        </article>
+        <article class="card"><h2>Today's focus</h2><p class="muted">Aktivitas yang belum selesai</p><div id="pendingList" class="pending-list"></div></article>
+      </div>
+      <article class="card">
+        <h2>All-time track record</h2>
+        <div class="three-col">
+          <div><strong class="mini-stat" id="trackedDays">0</strong><small>Tracked days</small></div>
+          <div><strong class="mini-stat" id="allCompletions">0</strong><small>Total completions</small></div>
+          <div><strong class="mini-stat" id="allAverage">0%</strong><small>Average completion</small></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="view" id="view-habits">
+      <article class="card">
+        <div class="section-heading"><div><h2>10 daily parameters</h2><p class="muted">Centang setelah target minimum benar-benar tercapai.</p></div><span class="badge" id="habitCounter">0/10</span></div>
+        <div id="habitList"></div>
+        <div class="row-between top-gap"><span class="muted">Daily completion</span><b id="habitPercent">0%</b></div><div class="progress"><i id="habitProgress"></i></div>
+      </article>
+      <article class="card"><h2>Habit notes</h2><p class="muted">Catat konteks, durasi, atau kendala aktivitas hari ini.</p><textarea id="habitNote" placeholder="Contoh: Workout 20 menit; deep work tertunda karena tugas kuliah..."></textarea></article>
+    </section>
+
+    <section class="view" id="view-calendar">
+      <article class="card">
+        <div class="section-heading"><div><h2>Activity calendar</h2><p class="muted">Pilih tanggal untuk membuka track record.</p></div><input type="month" id="calendarMonth"></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <p class="muted legend">● Ada aktivitas tercatat · Lingkaran hijau = hari ini</p>
+      </article>
+      <article class="card"><h2>Selected date</h2><p id="calendarSummary" class="muted">Pilih tanggal di kalender.</p><button class="btn btn-primary" id="openCalendarDate">Open daily habits</button></article>
+    </section>
+
+    <section class="view" id="view-analytics">
+      <article class="card">
+        <div class="section-heading"><div><h2>Monthly analytics</h2><p class="muted">Statistik berdasarkan bulan yang dipilih.</p></div><input type="month" id="analyticsMonth"></div>
+        <div class="four-col">
+          <div><strong class="mini-stat" id="monthAverage">0%</strong><small>Average score</small></div>
+          <div><strong class="mini-stat" id="monthFrequency">0</strong><small>Total activities</small></div>
+          <div><strong class="mini-stat" id="monthActive">0</strong><small>Active days</small></div>
+          <div><strong class="mini-stat" id="monthBest">0/10</strong><small>Best day</small></div>
+        </div>
+        <h3 class="subheading">Daily frequency trend</h3><div class="chart-wrap"><canvas id="monthChart"></canvas></div>
+      </article>
+      <article class="card"><h2>Habit statistics</h2><p class="muted">Frekuensi penyelesaian setiap parameter pada bulan terpilih.</p><div id="habitStatistics" class="statistics-list"></div></article>
+      <article class="card"><h2>Completion distribution</h2><p class="muted">Jumlah hari berdasarkan banyaknya aktivitas selesai.</p><div id="distribution" class="statistics-list"></div></article>
+    </section>
+
+    <section class="view" id="view-journal">
+      <article class="card"><h2>G — Gratitude</h2><p class="muted">Kesadaran emosi, rasa syukur, dan apresiasi diri.</p><div id="gratitudeQuestions"></div></article>
+      <article class="card"><h2>D — Development</h2><p class="muted">Evaluasi perilaku dan perkembangan diri.</p><div id="developmentQuestions"></div></article>
+      <article class="card"><h2>E — Exploration</h2><p class="muted">Curiosity, gagasan baru, dan pemikiran kritis.</p><div id="explorationQuestions"></div></article>
+      <p class="muted centered">Jawaban tersimpan otomatis di browser ini.</p>
+    </section>
+
+    <section class="view" id="view-weekly">
+      <article class="card">
+        <div class="section-heading"><div><h2>Weekly review</h2><p id="weekRange" class="muted">Current week</p></div><div class="date-actions"><button class="btn btn-outline" id="prevWeek">←</button><button class="btn btn-outline" id="nextWeek">→</button></div></div>
+        <div class="three-col">
+          <div><strong class="mini-stat" id="weekAverage">0%</strong><small>Average score</small></div>
+          <div><strong class="mini-stat" id="weekFrequency">0</strong><small>Activities</small></div>
+          <div><strong class="mini-stat" id="weekActive">0/7</strong><small>Active days</small></div>
+        </div>
+        <h3 class="subheading">Daily performance</h3><div id="weekBars" class="statistics-list"></div>
+      </article>
+      <article class="card"><h2>Weekly insights</h2><div id="weeklyInsights" class="insights"></div></article>
+    </section>
+  </main>
+
+  <footer><span>G-D-E PERSONAL TRACKER</span><span id="storageStatus">LOCAL DATA · SAVED IN THIS BROWSER</span></footer>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
