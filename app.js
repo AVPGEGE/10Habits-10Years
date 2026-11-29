@@ -106,7 +106,22 @@ function renderAnalytics(){
  drawChart($("monthChart"),dates.map(d=>({value:count(d),label:d.slice(8,10)})));
  $("habitStatistics").innerHTML=habits.map((h,i)=>{const n=dates.filter(d=>record(d).done[i]).length,p=n/dates.length*100;return `<div class="stat-line"><span>${i+1}. ${escapeHTML(h[0])}</span><div class="bar"><i style="width:${p}%"></i></div><b>${n} days</b></div>`}).join("");
  const bins=[0,0,0,0];dates.filter(hasRecord).forEach(d=>{const n=count(d);bins[n===0?0:n<=3?1:n<=6?2:3]++});
- $("distribution").innerHTML=bins.map((n,i)=>`<div class="stat-line"><span>${["0","1–3","4–6","7–10"][i]} habits</span><div class="bar"><i style="width:${active.length?n/active.length*100:0}%"></i></div><b>${n} days</b></div>`}).join("");
+ $("distribution").innerHTML = bins.map((n, i) => {
+  const labels = ["0", "1–3", "4–6", "7–10"];
+  const percentage = active.length
+    ? (n / active.length) * 100
+    : 0;
+
+  return `
+    <div class="stat-line">
+      <span>${labels[i]} habits</span>
+      <div class="bar">
+        <i style="width: ${percentage}%"></i>
+      </div>
+      <b>${n} days</b>
+    </div>
+  `;
+}).join("");
 }
 $("analyticsMonth").value=analyticsMonth;$("analyticsMonth").addEventListener("change",e=>{analyticsMonth=e.target.value;renderAnalytics()});
 function weekStart(){const d=dateAt(todayISO());d.setDate(d.getDate()-((d.getDay()+6)%7)+weekOffset*7);return iso(d)}
